@@ -1,0 +1,62 @@
+# Optional: deploy the pipeline and the daily job as code (Databricks Asset Bundle).
+# The README walks through the UI path first; use this once that makes sense.
+#   databricks bundle validate
+#   databricks bundle deploy
+#   databricks bundle run daily_refresh
+bundle:
+  name: ssd-jobs-lakehouse
+
+variables:
+  catalog:
+    description: Catalog created by notebooks/00_setup_unity_catalog
+    default: ssd_jobs
+
+resources:
+  pipelines:
+    jobs_lakehouse:
+      name: ssd-jobs-lakehouse
+      serverless: true
+      catalog: ${var.catalog}
+      schema: bronze
+      root_path: ./pipeline
+      libraries:
+        - glob:
+            include: ./pipeline/transformations/**
+      configuration:
+        ssd.catalog: ${var.catalog}
+      event_log:
+        catalog: ${var.catalog}
+        schema: ops
+        name: pipeline_event_log
+
+  jobs:
+    daily_refresh:
+      name: ssd-jobs-daily-refresh
+      schedule:
+        quartz_cron_expression: "0 30 8 * * ?"   # 8:30am, after the feed's 7:17am run
+        timezone_id: America/New_York
+        pause_status: PAUSED
+      tasks:
+        - task_key: land_files
+          notebook_task:
+            notebook_path: ./notebooks/01_land_files.py
+            base_parameters:
+              catalog: ${var.catalog}
+              mode: next
+        - task_key: run_pipeline
+          depends_on:
+            - task_key: land_files
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.jobs_lakehouse.id}
+        - task_key: refresh_serving
+          depends_on:
+            - task_key: run_pipeline
+          notebook_task:
+            notebook_path: ./notebooks/02_governance_and_serving.py
+            base_parameters:
+              catalog: ${var.catalog}
+
+targets:
+  dev:
+    mode: development
+    default: true
