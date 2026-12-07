@@ -12,6 +12,14 @@ What you're building:
       |                    `-- unique_roles() --> silver.unique_roles  one row per real role
       `-- clean() --> silver.jobs_quarantine   rows that broke a drop rule + which rules
 """
+# Make `utilities/` importable even if the pipeline's root folder isn't set to
+# this repo's pipeline/ folder (the usual cause of "No module named 'utilities'").
+import os, sys
+for _d in [os.path.dirname(os.path.abspath(globals().get("__file__", os.getcwd()))), os.getcwd()]:
+    for _cand in (_d, os.path.dirname(_d)):
+        if os.path.isdir(os.path.join(_cand, "utilities")) and _cand not in sys.path:
+            sys.path.insert(0, _cand)
+
 # from pyspark import pipelines as dp
 # from pyspark.sql import functions as F
 # from utilities.config import t
