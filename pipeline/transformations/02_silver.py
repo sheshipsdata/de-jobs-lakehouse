@@ -44,10 +44,10 @@ for _d in [os.path.dirname(os.path.abspath(globals().get("__file__", os.getcwd()
 # TODO silver.jobs (SCD Type 1)
 #   - dp.create_streaming_table(...) for the target
 #   - dp.create_auto_cdc_flow(target=..., source=..., keys=["uid"],
-#                             sequence_by=F.col("last_seen"), stored_as_scd_type=1)
+#                             sequence_by=F.col("last_seen"), stored_as_scd_type="1")
 
 # TODO silver.jobs_history (SCD Type 2)
-#   - same pattern, stored_as_scd_type=2
+#   - same pattern, stored_as_scd_type="2"
 #   - track_history_column_list = the columns whose change should open a new version
 #     (title, location, pay_min, pay_max, pay_currency, pay_interval, remote)
 
