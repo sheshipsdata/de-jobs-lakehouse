@@ -6,7 +6,19 @@ from pyspark.sql import SparkSession
 
 _spark = SparkSession.getActiveSession()
 
-CATALOG = _spark.conf.get("ssd.catalog", "ssd_jobs") if _spark else "ssd_jobs"
+
+
+def _setting(key: str, default: str) -> str:
+    """Read a pipeline Configuration value. On serverless, reading a key that isn't
+    set raises CONFIG_NOT_AVAILABLE (SQLSTATE 42K0I) even with a default, so fall
+    back to the default instead of failing."""
+    try:
+        return _spark.conf.get(key) or default
+    except Exception:
+        return default
+
+
+CATALOG = _setting("ssd.catalog", "ssd_jobs")
 LANDING_PATH = f"/Volumes/{CATALOG}/landing/raw/jobs/"
 
 
