@@ -65,4 +65,10 @@ elif mode == "reset":
     print("Landing cleared. Run a FULL REFRESH of the pipeline so bronze forgets the old files.")
 
 print("\nCurrently in landing:", landed() or "(nothing)")
+
+# COMMAND ----------
+
+# Hands the list of landed files to the next task when this runs in a job.
+# Kept in its own cell: dbutils.notebook.exit() replaces the output of the cell it runs in,
+# so the messages above would otherwise be hidden behind "Notebook exited".
 dbutils.notebook.exit(",".join(landed()))
